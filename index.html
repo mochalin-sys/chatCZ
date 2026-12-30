@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Этикетки DataMatrix GS1 — Игрушки (ПП №819)</title>
+<style>
+  :root{--bg:#0f1720;--panel:#16212e;--fg:#e8eef6;--muted:#8fa3ba;--accent:#2f81f7;
+        --ok:#37b26a;--err:#e04a4a;--warn:#d9a13b;--r:12px;--mono:ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1280px;margin:0 auto;padding:14px}
+  header{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+  header h1{font-size:18px;margin:0}
+  header .tag{background:var(--panel);border:1px solid #27364a;color:var(--muted);
+    border-radius:999px;padding:2px 10px;font-size:12px}
+  .grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:12px}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid #27364a;border-radius:var(--r);padding:12px;margin-bottom:12px}
+  .card h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+  label{color:var(--muted);font-size:12px}
+  input,select{background:#0c141f;color:var(--fg);border:1px solid #2b3a4d;border-radius:6px;
+    padding:5px 8px;font:inherit;width:100%}
+  input[type=number]{width:92px;flex:0}
+  input[type=text].big{width:100%}
+  button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:6px 12px;
+    font:inherit;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid #2b3a4d;color:var(--fg)}
+  button.red{background:var(--err)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .seg{display:flex;gap:4px;border:1px solid #2b3a4d;border-radius:6px;padding:2px;background:#0c141f}
+  .seg button{background:transparent;border:0;border-radius:4px;padding:5px 10px;color:var(--muted)}
+  .seg button.on{background:var(--accent);color:#fff}
+  .fieldrow{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:4px 0}
+  .fieldrow .nm{font-size:12px;color:var(--muted);min-width:152px}
+  .hint{font-size:11px;color:var(--muted);margin:2px 0 8px}
+  .preview{position:relative;width:200px;height:200px;border:1px dashed #2b3a4d;border-radius:8px;
+    overflow:hidden;background:#fff;flex:0 0 auto}
+  .preview .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:2px;padding:4px}
+  .preview img{width:170px;height:170px;image-rendering:pixelated}
+  .preview .cap{font:11px/1.3 var(--mono);color:#111;text-align:center;word-break:break-all}
+  .empty{color:var(--muted);font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:5px 7px;border-bottom:1px solid #1d2a3a;vertical-align:top}
+  th{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.03em}
+  td .code{font:12px var(--mono);color:var(--muted);word-break:break-all}
+  td .gtin{font:12px var(--mono);color:#7fd0a8}
+  .tagok{color:var(--ok)} .tagerr{color:var(--err)} .tagwarn{color:var(--warn)}
+  #log{max-height:210px;overflow:auto;font:12px var(--mono)}
+  #log .l{display:flex;gap:8px;padding:2px 0;border-bottom:1px solid #1d2a3a}
+  #log .t{color:var(--muted);flex:0 0 70px}
+  #log .m{flex:1}
+  #h5q-readzone{width:1px;height:1px;overflow:hidden;position:absolute;pointer-events:none}
+  .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .stat{font-size:12px;color:var(--muted)}
+  .nowrap{white-space:nowrap}
+  /* ===== ПЕЧАТЬ ===== */
+  #printzone{display:none}
+  @media print{
+    body>*:not(#printzone){display:none!important}
+    #printzone{display:block!important}
+    @page{margin:0;size:A4}
+    body{background:#fff}
+    .label{position:relative;overflow:hidden;page-break-inside:avoid;
+      width:var(--lw);height:var(--lh);box-sizing:border-box;
+      border:1px solid #bbb;background:#fff;display:flex;flex-direction:column;align-items:center}
+    .label .dm{width:var(--dw);height:var(--dw);image-rendering:pixelated;margin-top:calc((var(--lh) - var(--dw))/2)}
+    .label .cap{font:9px var(--mono);color:#111;text-align:center;padding:0 2px;
+      margin-top:calc((var(--lh) - var(--dw))/2 * 1)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DataMatrix GS1 — этикетки</h1>
+    <span class="tag">Товарная группа: Игрушки (ПП №819 от 31.05.2025)</span>
+    <span class="tag" id="modetag">режим: скобки GS1</span>
+  </header>
+
+  <div class="grid">
+    <div>
+      <!-- СКАНЕР / ВВОД -->
+      <div class="card">
+        <h2>1. Источник кода КМ</h2>
+        <div class="row">
+          <input type="text" id="scanin" class="big" autocomplete="off" spellcheck="false"
+                 placeholder="Сканер HID: наведите курсор и отсканируйте код. Или вставьте код вручную.">
+          <button id="btnflush" class="ghost">Принять</button>
+        </div>
+        <div class="hint">Поле всегда в фокусе: клик по странице возвращает фокус сюда. Буфер: строка принимается по Enter или через 150 мс тишины (сканеры без суффикса). После успешного разбора поле очищается автоматически.</div>
+
+        <div class="row">
+          <label>Ввод вручную / из CSV-копии:</label>
+        </div>
+        <div class="row">
+          <textarea id="tacode" rows="3" style="width:100%;background:#0c141f;color:var(--fg);
+            border:1px solid #2b3a4d;border-radius:6px;padding:6px;font:12px var(--mono);resize:vertical"
+            placeholder='(01)04601234567893(21)ABC123def4567(91)XyZ9(92)AaBbCc...88...&#10;или "сырая" строка: FNC1+01…+GS+21…+GS+91…+GS+92…'></textarea>
+        </div>
+        <div class="row">
+          <button id="btnadd">Добавить в очередь</button>
+          <button id="btnparse" class="ghost">Только разобрать (в лог)</button>
+          <label style="margin-left:auto"><input type="checkbox" id="autorecon" checked> реконструировать AI, если их нет</label>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <label>Загрузка PDF (этикетки ЧЗ) / картинок:</label>
+          <input type="file" id="finput" accept=".pdf,image/png,image/jpeg,image/webp" multiple>
+        </div>
+        <div class="hint">PDF: каждая страница рендерится в canvas (pdf.js), страница-картинка прогоняется через html5-qrcode. PNG/JPG: напрямую в декодер. Распознавание DataMatrix зависит от сборки html5-qrcode (в 2.x декодирует не все символики) — при неудаче смотрите лог, там будет причина.</div>
+      </div>
+
+      <!-- НАСТРОЙКИ ЭТИКЕТКИ -->
+      <div class="card">
+        <h2>2. Этикетка (по умолчанию)</h2>
+        <div class="fieldrow"><span class="nm">Ширина, мм</span><input type="number" id="elw" min="10" max="210" value="20"></div>
+        <div class="fieldrow"><span class="nm">Высота, мм</span><input type="number" id="elh" min="10" max="297" value="20"></div>
+        <div class="fieldrow"><span class="nm">Код DataMatrix, мм</span><input type="number" id="edw" min="6" max="150" value="16"></div>
+        <div class="fieldrow"><span class="nm">Печать текста (GTIN · серийный)</span><select id="etext"><option value="1">Да (внизу этикетки)</option><option value="0">Нет — только код</option></select></div>
+        <div class="fieldrow"><span class="nm">Кодирование в bwip-js</span>
+          <div class="seg" id="segmode">
+            <button data-m="bracket" class="on">Скобки GS1</button>
+            <button data-m="raw">Сырая строка FNC1+GS</button>
+          </div>
+        </div>
+        <div class="hint">«Скобки GS1»: строка <code>(01)…(21)…(91)…(92)…</code> + опция <code>gs1</code> библиотеки (она сама ставит лидирующий FNC1 и разделители). «Сырая строка»: байты <code>\u00E8</code> (232) первым символом и <code>\u001D</code> (29) между полями — ровно ваша спецификация. Hex-дамп того, что ушло в кодировщик, всегда пишется в лог — сверяйте по нему.</div>
+        <div class="row"><button class="ghost" id="btnsavecfg">Сохранить настройки (localStorage)</button>
+          <span class="stat" id="cfgstatus"></span></div>
+      </div>
+
+      <!-- ПРЕДПРОСМОТР -->
+      <div class="card">
+        <h2>3. Предпросмотр последней этикетки</h2>
+        <div id="previewbox"><div class="empty">Кодов в очереди пока нет — добавьте код КМ.</div></div>
+        <div class="hint" id="previnfo"></div>
+      </div>
+    </div>
+
+    <!-- ОЧЕРЕДЬ + ЛОГ -->
+    <div>
+      <div class="card">
+        <h2>Очередь печати <span class="stat" id="qstat">0 этикеток</span></h2>
+        <div class="row" style="justify-content:space-between">
+          <span class="nowrap"><label><input type="checkbox" id="dupen" checked> не пускать дубликаты (по полному коду)</label></span>
+          <button class="ghost" id="btnqclear">Очистить очередь</button>
+        </div>
+        <div style="overflow:auto;max-height:46vh" id="qwrap">
+          <table id="queue"><thead><tr>
+            <th style="width:26px">#</th><th>GTIN (01)</th><th>Серийный (21)</th>
+            <th>Тип</th><th>Код (первые 60)</th><th style="width:34px"></th>
+          </tr></thead><tbody id="qtbody"></tbody></table>
+        </div>
+        <div class="foot">
+          <button id="btnprint">Печать очереди (window.print)</button>
+          <button id="btnpdf" class="ghost">Сохранить PDF (jsPDF)</button>
+          <span class="stat" id="pdfstat"></span>
+        </div>
+        <div class="hint">Печать: браузер печатает <b>каждую этикетку блоком заданного размера</b> (CSS <code>width/height: N mm</code>), одна или несколько на лист A4, без полей страницы. PDF: jsPDF создаёт документ, где <b>каждая этикетка — отдельная страница</b> размером ровно «Ширина × Высота» мм, картинка из canvas (масштаб 4×, без потерь на 600 dpi).</div>
+      </div>
+
+      <div class="card">
+        <h2>Лог операций</h2>
+        <div id="log"><div class="l"><span class="t">—</span><span class="m">Готово. Ожидание кода КМ…</span></div></div>
+        <div class="row"><button class="ghost" id="btnlogclear">Очистить лог</button>
+          <span class="stat">последние 200 строк · сохраняются между сессиями</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Зона печати (видна только в диалоге печати) -->
+<div id="printzone"></div>
+<!-- Контейнер обязателен для конструктора Html5Qrcode -->
+<div id="h5q-readzone"></div>
+
+<!-- Локальные библиотеки: ./lib/*. Если файла нет — приложение напишет в лог имя отсутствующего. -->
+<script src="./lib/bwip-min.js"></script>
+<script src="./lib/jspdf.umd.min.js"></script>
+<script src="./lib/html5-qrcode.min.js"></script>
+<script type="module">
+import * as pdfjsLib from './lib/pdf.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = './lib/pdf.worker.mjs';
+window.__pdfjs = pdfjsLib;
+</script>
+<script>
+/* =====================================================================
+   КОНСТАНТЫ GS1 — ровно те байты, что требует стандарт (и ваше ТЗ)
+   FNC1 = кодовое слово 232 = 0xE8 (лидирующий признак GS1-данных)
+   GS   = Group Separator, ASCII 29 = 0x1D (разделитель полей переменной длины)
+   ===================================================================== */
+const FNC1 = '\u00E8', GS = '\u001D';
+const AI = { GTIN:'01', SER:'21', KEY:'91', SIG:'92', SHORT:'93' };
+const GROUP_KEY = 'chatcz_labels_v1';
+
+/* ---------- состояние ---------- */
+let mode = 'bracket';
+let debounceTimer = null;
+const logBuf = [];
+
+const cfg = {
+  lw:20, lh:20, dw:16, text:true,
+  ...(function loadCfg(){ try{ const s = localStorage.getItem(GROUP_KEY); return s ? JSON.parse(s).cfg || {} : {}; }catch(e){ return {}; } })()
+};
+function saveCfgSilent(){ try{ const st = loadCfg(); st.cfg = cfg; st.queue = queue; st.log = logBuf.slice(-50);
+  localStorage.setItem(GROUP_KEY, JSON.stringify(st)); }catch(e){} }
+
+/* ---------- лог (панель «Лог операций» на странице, НЕ консоль F12) ---------- */
+function addLog(kind, msg){
+  const t = new Date().toLocaleTimeString('ru-RU');
+  logBuf.push({t, kind, msg});
+  if(logBuf.length > 200) logBuf.shift();
+  renderLog();
+  saveCfgSilent();
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderLog(){
+  const el = document.getElementById('log');
+  if(!el) return;
+  el.innerHTML = logBuf.slice().reverse().map(l =>
+    `<div class="l"><span class="t">${esc(l.t)}</span><span class="m ${l.kind==='ok'?'tagok':l.kind==='err'?'tagerr':'tagwarn'}">${esc(l.msg)}</span></div>`
+  ).join('') || '<div class="l"><span class="t">—</span><span class="m">Пусто.</span></div>';
+}
+
+/* ---------- hex-дамп: контроль байтов E8 / 1D ---------- */
+function hexDump(s){
+  return Array.from(s).map(c => c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0')).join(' ');
+}
+
+/* ---------- сборка GS1-строки для кодировщика ---------- */
+function buildGs1String(p){
+  if(mode === 'raw'){
+    const seg = [];
+    seg.push(FNC1 + AI.GTIN + p.gtin);
+    seg.push(AI.SER + p.serial);
+    if(p.k91)  seg.push(AI.KEY + p.k91);
+    if(p.sig92) seg.push(AI.SIG + p.sig92);
+    if(p.short93 && !p.sig92) seg.push(AI.SHORT + p.short93);
+    return seg.join(GS);
+  }
+  const seg = ['(01)' + p.gtin, '(21)' + p.serial];
+  if(p.k91)  seg.push('(91)' + p.k91);
+  if(p.sig92) seg.push('(92)' + p.sig92);
+  if(p.short93 && !p.sig92) seg.push('(93)' + p.short93);
+  return seg.join('');
+}
+
+/* ---------- GTIN-14: контрольная сумма ---------- */
+function gtinOk(g){
+  if(!/^\d{14}$/.test(g)) return false;
+  let s = 0;
+  for(let i = 13; i >= 1; i--){ s += (i % 2 ? 3 : 1) * (+g[i-1]); }
+  return ( (10 - s % 10) % 10 ) === (+g[13]);
+}
+
+/* ---------- разбор кода КМ (полный ~83 / укороченный ~30, со скобками или без) ---------- */
+function parseKM(raw){
+  if(!raw) return {err:'Пустая строка'};
+  let s = raw.replace(/\u00E8/g, '');
+  s = s.replace(/\u001D/g, '|').replace(/\s+/g, '');
+  if(!s) return {err:'После очистки от FNC1/GS строка пустая'};
+  const got = {};
+  if(s.includes('(')){
+    const re = /$$(01|21|91|92|93)$$([^()]*)/g, m = {};
+    let mm; while((mm = re.exec(s)) !== null) m[mm[1]] = (m[mm[1]] || '') + mm[2];
+    Object.assign(got, m);
+  }
+  if(Object.keys(got).length === 0 && document.getElementById('autorecon').checked){
+    let t = s.replace(/^(01|21|91|92|93)/, '');
+    let rest = t;
+    const take = (n) => { const r = rest.slice(0, n); rest = rest.slice(n); return r; };
+    if(/^\d{14}/.test(rest)) got[AI.GTIN] = take(14);
+    if(rest.startsWith('21')){ rest = rest.slice(2);
+      let sn = '', i = 0;
+      while(i < rest.length && i < 13){
+        if(i+1 < rest.length && /^(91|92|93)$/.test(rest.slice(i, i+2))) break;
+        if(rest[i] === '(') break;
+        sn += rest[i]; i++;
+      }
+      got[AI.SER] = sn; rest = rest.slice(sn.length);
+    } else if(/^\d{13}/.test(rest)){ got[AI.SER] = take(13); }
+    if(/^(91|$$91$$)/.test(rest)){ rest = rest.replace(/^(91|$$91$$)/,''); got[AI.KEY] = take(4); }
+    if(/^(92|$$92$$)/.test(rest)){ rest = rest.replace(/^(92|$$92$$)/,''); got[AI.SIG] = rest.slice(0, 88); rest = rest.slice(got[AI.SIG].length); }
+    else if(/^(93|$$93$$)/.test(rest)){ rest = rest.replace(/^(93|$$93$$)/,''); got[AI.SHORT] = rest.slice(0, 30); }
+  }
+  const gtin = (got[AI.GTIN] || '').replace(/\D/g,'').slice(0,14);
+  const serial = (got[AI.SER] || '').slice(0,13);
+  const k91 = (got[AI.KEY] || '').slice(0,4);
+  const sig92 = (got[AI.SIG] || '').slice(0,88);
+  const short93 = (got[AI.SHORT] || '').slice(0,30);
+  if(gtin.length !== 14) return {err:'GTIN (01) не найден или не 14 цифр: «' + (got[AI.GTIN]||'') + '»'};
+  if(!gtinOk(gtin)) addLog('warn', 'GTIN ' + gtin + ': контрольная сумма не сходится — код, скорее всего, обрезан или из другой группы');
+  if(!serial) return {err:'Серийный номер (21) не найден'};
+  const fullLen = raw.replace(/\s+/g,'').length;
+  const kind = sig92 ? 'полный (~83)' : (short93 ? 'укороченный (~30)' : 'неполный');
+  return {ok:true, gtin, serial, k91, sig92, short93, kind,
+          note: 'длина входа ' + fullLen + ' симв. · 01 ' + gtin + ' · 21 ' + serial +
+                (k91 ? ' · 91 ' + k91 : '') + (sig92 ? ' · 92 ' + sig92.length + ' симв.' : '') +
+                (short93 ? ' · 93 ' + short93.length + ' симв.' : '')};
+}
+
+/* ---------- генерация DataMatrix ---------- */
+function bwip(){ return window.bwipjs || window.bwip || window.Bwip; }
+async function makeDataURL(gs1text){
+  const BW = bwip();
+  if(!BW) throw new Error('bwip-js не загружен: положите ./lib/bwip-min.js (или файл сборки, который есть в вашей версии — см. ветку В1) и откройте страницу по HTTP(S)');
+  const opts = { bcid:'datamatrix', text:gs1text, scale:4, paddingwidth:0, paddingheight:0 };
+  if(mode === 'bracket') opts.gs1 = 'Gs1';
+  let dataUrl;
+  if(typeof BW.toDataURL === 'function') dataUrl = await BW.toDataURL(opts);
+  else if(typeof BW.toBuffer === 'function'){
+    const buf = await BW.toBuffer(opts);
+    dataUrl = 'data:image/png;base64,' + btoa(String.fromCharCode(...buf));
+  } else throw new Error('bwip-js: нет метода toDataURL/toBuffer — проверьте версию сборки (нужна 3.x/4.x dist)');
+  const c = document.createElement('canvas');
+  const dpr = 4;
+  c.width = Math.round(cfg.dw * 96/25.4 * dpr); c.height = Math.round(cfg.lh * 96/25.4 * dpr);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+  const img = new Image(); img.src = dataUrl;
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+  const dmW = Math.round(cfg.dw * 96/25.4 * dpr);
+  ctx.drawImage(img, Math.round((c.width - dmW)/2), Math.round((c.height - dmW)/2), dmW, dmW);
+  return c.toDataURL('image/png');
+}
+
+/* ---------- очередь ---------- */
+let queue = [];
+function loadQueue(){ try{ const st = loadCfg(); return (st && st.queue) || []; }catch(e){ return []; } }
+queue = loadQueue();
+function renderQueue(){
+  const tb = document.getElementById('qtbody');
+  if(!tb) return;
+  tb.innerHTML = queue.map((q,i) => `<tr>
+    <td>${i+1}</td>
+    <td class="gtin">${esc(q.gtin)}</td>
+    <td>${esc(q.serial)}</td>
+    <td class="${q.kind.includes('полный')?'tagok':q.kind.includes('укороченный')?'tagwarn':'tagerr'}">${esc(q.kind)}</td>
+    <td class="code">${esc(q.gs1raw.slice(0,60))}<span class="tagwarn">${q.gs1raw.length>60?' …'+esc(q.gs1raw.slice(-12)):''}</span></td>
+    <td><button class="ghost red" data-i="${i}">✕</button></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="empty">Очередь пуста — добавьте код КМ.</td></tr>';
+  const qs = document.getElementById('qstat'); if(qs) qs.textContent = queue.length + ' этикеток';
+  updatePreview();
+}
+document.getElementById('qtbody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if(!b) return;
+  queue.splice(+b.dataset.i, 1); saveCfgSilent(); renderQueue();
+  addLog('ok', 'Удалён код №' + (+b.dataset.i+1) + ' из очереди');
+});
+
+/* ---------- предпросмотр ---------- */
+async function updatePreview(){
+  const box = document.getElementById('previewbox'), info = document.getElementById('previnfo');
+  if(!box || !info) return;
+  if(!queue.length){ box.innerHTML = '<div class="empty">Кодов в очереди пока нет.</div>'; info.textContent=''; return; }
+  const q = queue[queue.length-1];
+  try{
+    const du = await makeDataURL(q.gs1raw);
+    const scale = 200 / Math.max(cfg.lw, cfg.dw*2.2);
+    box.innerHTML = `<div class="preview"><div class="lbl">
+      <img src="${du}" style="width:${Math.round(cfg.dw*scale)}px;height:${Math.round(cfg.dw*scale)}px">
+      <div class="cap">${cfg.text ? esc(q.gtin + ' · ' + q.serial) : ''}</div></div></div>`;
+    info.textContent = 'Размер этикетки ' + cfg.lw + '×' + cfg.lh + ' мм · код ' + cfg.dw + '×' + cfg.dw +
+      ' мм · режим ' + (mode==='raw' ? 'сырая строка (FNC1+GS)' : 'скобки GS1 (gs1:true)') +
+      ' · hex: ' + hexDump(q.gs1raw).slice(0, 96) + (q.gs1raw.length>48 ? ' …' : '');
+  }catch(err){ box.innerHTML = '<div class="empty tagerr">Ошибка генерации: ' + esc(err.message) + '</div>';
+    info.textContent=''; addLog('err', 'Предпросмотр: ' + err.message); }
+}
+
+/* ---------- добавление кода ---------- */
+function pushCode(parsed, gs1raw, source){
+  if(!parsed.ok) { addLog('err', source + ': ' + parsed.err); return false; }
+  if(document.getElementById('dupen').checked && queue.some(q => q.gs1raw === gs1raw)){
+    addLog('warn', source + ': дубликат не добавлен (полный код уже в очереди)'); return false; }
+  queue.push({id: Date.now() + Math.random(), gs1raw, ...parsed});
+  saveCfgSilent(); renderQueue();
+  addLog('ok', source + ': принят ' + parsed.kind + ' · 01 ' + parsed.gtin + ' · 21 ' + parsed.serial +
+        ' · hex ' + hexDump(gs1raw).slice(0, 64) + '…');
+  return true;
+}
+async function handleText(text, source){
+  const t = (text || '').trim();
+  if(!t) { addLog('warn', source + ': пустая строка'); return; }
+  const parsed = parseKM(t);
+  const gs1 = parsed.ok ? buildGs1String(parsed) : null;
+  if(!parsed.ok){ addLog('err', source + ': ' + parsed.err); return; }
+  const hadFncOrGs = t.includes(FNC1) || t.includes(GS);
+  const finalGs1 = hadFncOrGs ? t.replace(/\s+/g,'') : gs1;
+  pushCode(parsed, finalGs1, source);
+}
+
+/* ---------- сканер / поле ввода ---------- */
+const scanEl = document.getElementById('scanin');
+function flushScan(){
+  clearTimeout(debounceTimer);
+  const v = scanEl.value;
+  if(!v.trim()) return;
+  scanEl.value = '';
+  handleText(v, 'Сканер HID');
+}
+scanEl.addEventListener('input', () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(flushScan, 150); });
+scanEl.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); flushScan(); } });
+document.addEventListener('keydown', e => {
+  const t = e.target.tagName;
+  if(['INPUT','TEXTAREA','SELECT'].includes(t) || e.target.isContentEditable) return;
+  if(e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){ scanEl.focus(); scanEl.value += e.key; e.preventDefault(); }
+  if(e.key === 'Enter' && !e.ctrlKey && !e.metaKey){ scanEl.focus(); flushScan(); e.preventDefault(); }
+});
+document.getElementById('btnflush').addEventListener('click', () => { scanEl.focus(); flushScan(); });
+
+/* ---------- ручной ввод ---------- */
+document.getElementById('btnadd').addEventListener('click', () => {
+  const v = document.getElementById('tacode').value;
+  if(!v.trim()) { addLog('warn', 'Ручной ввод: поле пустое'); return; }
+  if(handleText(v, 'Ручной ввод')) document.getElementById('tacode').value = '';
+});
+document.getElementById('btnparse').addEventListener('click', () => {
+  const v = document.getElementById('tacode').value.trim();
+  if(!v) return;
+  const p = parseKM(v);
+  addLog(p.ok ? 'ok' : 'err', 'Разбор: ' + (p.ok ? p.note : p.err));
+});
+
+/* ---------- PDF / изображения: pdf.js + html5-qrcode ---------- */
+async function decodeImageFile(file){
+  const H5 = window.Html5Qrcode;
+  if(!H5) throw new Error('html5-qrcode не загружен (./lib/html5-qrcode.min.js)');
+  const h5 = new H5('h5q-readzone');
+  try{ return await new Promise((res, rej) => {
+      const r = h5.decodeFromImageFile(file, undefined, t => res(t), e => rej(new Error(String(e))));
+      if(r && typeof r.then === 'function') r.then(res).catch(rej);
+  }); }catch(e){ throw new Error('html5-qrcode decodeFromImageFile: ' + e.message); }
+}
+async function handleFile(file){
+  const name = file.name, isPdf = /\.pdf$/i.test(name) || file.type === 'application/pdf';
+  const isImg = /\.(png|jpe?g|webp)$/i.test(name) || file.type.startsWith('image/');
+  if(!isPdf && !isImg){ addLog('warn', 'Файл «' + name + '» не PDF и не изображение — пропущен'); return; }
+  if(isImg){
+    try{ const t = await decodeImageFile(file);
+      if(!t) throw new Error('декодер не вернул текст — возможно, в этой сборке нет DataMatrix');
+      await handleText(t, 'Изображение ' + name);
+    }catch(e){ addLog('err', 'Изображение ' + name + ': ' + e.message); }
+    return;
+  }
+  const pdfjs = window.__pdfjs;
+  if(!pdfjs){ addLog('err', 'PDF: pdf.mjs не загружен (./lib/pdf.mjs + pdf.worker.mjs — одна версия у обоих)'); return; }
+  try{
+    const ab = await file.arrayBuffer();
+    const pdf = await pdfjs.getDocument({data:ab}).promise;
+    addLog('ok', 'PDF «' + name + '»: ' + pdf.numPages + ' стр. — рендерю по одной (2×), прогоняю через декодер');
+    for(let i = 1; i <= pdf.numPages; i++){
+      const page = await pdf.getPage(i);
+      const vp = page.getViewport({scale:2});
+      const c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height;
+      await page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      const f = new File([blob], 'p'+i+'.png', {type:'image/png'});
+      try{ const t = await decodeImageFile(f);
+        if(t) await handleText(t, 'PDF ' + name + ' стр.' + i); else addLog('warn', 'PDF стр.' + i + ': декодер ничего не вернул');
+      }catch(e){ addLog('warn', 'PDF стр.' + i + ': ' + e.message); }
+      if(i % 10 === 0) addLog('ok', 'PDF: обработано ' + i + '/' + pdf.numPages);
+    }
+    addLog('ok', 'PDF «' + name + '» готов: ' + pdf.numPages + ' стр.');
+  }catch(e){ addLog('err', 'PDF «' + name + '»: ' + e.message); }
+}
+document.getElementById('finput').addEventListener('change', e => {
+  const files = e.target.files;
+  if(!files.length) return;
+  addLog('ok', 'Загрузка: ' + files.length + ' файл(ов)');
+  for(const f of files) handleFile(f);
+  e.target.value = '';
+});
+
+/* ---------- настройки ---------- */
+function applyCfgToInputs(){
+  const setv = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  setv('elw', cfg.lw); setv('elh', cfg.lh); setv('edw', cfg.dw);
+  const es = document.getElementById('etext'); if(es) es.value = cfg.text ? '1' : '0';
+}
+document.getElementById('btnsavecfg').addEventListener('click', () => {
+  cfg.lw = +document.getElementById('elw').value || 20;
+  cfg.lh = +document.getElementById('elh').value || 20;
+  cfg.dw = +document.getElementById('edw').value || 16;
+  cfg.text = document.getElementById('etext').value === '1';
+  saveCfgSilent();
+  document.getElementById('cfgstatus').textContent = 'Сохранено (' + new Date().toLocaleTimeString('ru-RU') + ')';
+  updatePreview();
+  setTimeout(()=>{ const el = document.getElementById('cfgstatus'); if(el) el.textContent=''; }, 4000);
+});
+['elw','elh','edw','etext'].forEach(id => { const el = document.getElementById(id); if(!el) return;
+  el.addEventListener('change', () => {
+    cfg.lw = +document.getElementById('elw').value || 20;
+    cfg.lh = +document.getElementById('elh').value || 20;
+    cfg.dw = +document.getElementById('edw').value || 16;
+    cfg.text = document.getElementById('etext').value === '1';
+    updatePreview();
+  }); });
+
+/* ---------- режим кодирования ---------- */
+document.getElementById('segmode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#segmode button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); mode = b.dataset.m;
+  document.getElementById('modetag').textContent = 'режим: ' + (mode==='raw' ? 'сырая строка FNC1+GS' : 'скобки GS1 (gs1:true)');
+  updatePreview();
+  addLog('ok', 'Режим кодирования: ' + (mode==='raw'
+      ? 'сырая строка — лидирующий \\u00E8 (232/0xE8), разделители \\u001D (29/0x1D)'
+      : 'скобки GS1 — FNC1/GS расставляет bwip-js (опция gs1)'));
+});
+
+/* ---------- печать / PDF / управление ---------- */
+function buildPrintZone(){
+  const z = document.getElementById('printzone');
+  if(!z) return;
+  z.innerHTML = queue.map(q => `<div class="label" style="--lw:${cfg.lw}mm;--lh:${cfg.lh}mm;--dw:${cfg.dw}mm">
+    <img class="dm" src="${q.img || ''}"><div class="cap">${cfg.text ? esc(q.gtin + ' · ' + q.serial) : ''}</div></div>`
+  ).join('') || '<div class="empty">Нечего печатать — очередь пуста.</div>';
+}
+async function preparePrint(){
+  if(!queue.length){ addLog('warn', 'Печать: очередь пуста'); return false; }
+  for(const q of queue){ if(!q.img){
+    try{ q.img = await makeDataURL(q.gs1raw); }catch(e){ addLog('err', 'Генерация для печати: ' + e.message); return false; }
+  } }
+  buildPrintZone(); return true;
+}
+document.getElementById('btnprint').addEventListener('click', async () => {
+  if(await preparePrint()){ addLog('ok', 'Диалог печати: ' + queue.length + ' этикеток, каждая ' + cfg.lw + '×' + cfg.lh + ' мм'); window.print(); }
+});
+document.getElementById('btnpdf').addEventListener('click', async () => {
+  if(!queue.length){ addLog('warn', 'PDF: очередь пуста'); return; }
+  const JSPDF = window.jspdf && window.jspdf.jsPDF;
+  if(!JSPDF){ addLog('err', 'jsPDF не загружен: ./lib/jspdf.umd.min.js'); return; }
+  await preparePrint();
+  const doc = new JSPDF({unit:'mm', format:[cfg.lw, cfg.lh], orientation:'portrait', compress:false});
+  let first = true;
+  for(const q of queue){
+    if(!first) doc.addPage([cfg.lw, cfg.lh], 'portrait'); first = false;
+    if(q.img) doc.addImage(q.img, 'PNG', 0, 0, cfg.lw, cfg.lh, undefined, 'FAST');
+  }
+  const fn = 'etiketki-' + queue.length + '-' + new Date().toISOString().slice(0,10) + '.pdf';
+  try{ doc.save(fn); addLog('ok', 'PDF сохранён: «' + fn + '» — ' + queue.length + ' страниц(ы) по ' + cfg.lw + '×' + cfg.lh + ' мм'); }
+  catch(e){ addLog('err', 'PDF: ' + e.message); }
+  const st = document.getElementById('pdfstat'); if(st) st.textContent = fn;
+});
+document.getElementById('btnqclear').addEventListener('click', () => { queue = []; saveCfgSilent(); renderQueue(); addLog('ok', 'Очередь очищена'); });
+document.getElementById('btnlogclear').addEventListener('click', () => { logBuf.length = 0; saveCfgSilent(); renderLog(); });
+
+/* ---------- старт (последняя строка скрипта — отсюда берётся «Старт. Группа» в логе) ---------- */
+applyCfgToInputs();
+const esStart = document.getElementById('etext'); if(esStart) esStart.value = cfg.text ? '1' : '0';
+renderQueue();
+document.addEventListener('click', e => {
+  const t = e.target;
+  if(t.tagName === 'BUTTON' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable) return;
+  scanEl.focus();
+});
+scanEl.focus();
+addLog('ok', 'Старт. Группа: Игрушки (ПП №819). Расширение групп: см. объект AI и buildGs1String — новая группа добавляется там, не в сканере/очереди.');
+</script>
+</body>
+</html>
